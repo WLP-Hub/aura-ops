@@ -155,6 +155,39 @@ export function createApp(overrides = {}) {
     fs.createReadStream(resolved).pipe(res);
   }
 
+  function proxyGrafana(req, res) {
+    const upstream = new URL(config.grafanaUpstreamUrl);
+    const proxyReq = http.request(
+      {
+        hostname: upstream.hostname,
+        port: upstream.port || (upstream.protocol === 'https:' ? 443 : 80),
+        path: req.url,
+        method: req.method,
+        headers: {
+          ...req.headers,
+          host: `${upstream.hostname}:${upstream.port || 80}`,
+        },
+        timeout: 15000,
+      },
+      (proxyRes) => {
+        const headers = { ...proxyRes.headers };
+        // 允许同源 iframe 嵌入
+        delete headers['x-frame-options'];
+        headers['x-frame-options'] = 'SAMEORIGIN';
+        res.writeHead(proxyRes.statusCode || 502, headers);
+        proxyRes.pipe(res);
+      }
+    );
+    proxyReq.on('error', () => {
+      if (!res.headersSent) {
+        sendJson(res, 502, { error: 'Grafana 上游不可达，请确认 monitoring/docker-compose.monitoring.yml 已启动' });
+      } else {
+        res.end();
+      }
+    });
+    req.pipe(proxyReq);
+  }
+
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
     const { pathname, searchParams } = url;
@@ -165,6 +198,16 @@ export function createApp(overrides = {}) {
       res.setHeader('X-Content-Type-Options', 'nosniff');
       res.setHeader('X-Frame-Options', 'SAMEORIGIN');
       res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+      if (pathname === '/grafana' || pathname.startsWith('/grafana/')) {
+        if (pathname === '/grafana') {
+          res.writeHead(302, { Location: '/grafana/' });
+          res.end();
+          return;
+        }
+        proxyGrafana(req, res);
+        return;
+      }
 
       if (!pathname.startsWith('/api/')) {
         serveStatic(req, res, pathname);
@@ -231,18 +274,63 @@ export function createApp(overrides = {}) {
       // Overview
       if (pathname === '/api/overview' && method === 'GET') {
         if (!requirePerm(res, currentUser, 'read')) return;
-        const [signals, components, alertsData] = await Promise.all([
+        const [signals, components, alertsData, targetsData, probesData] = await Promise.all([
           observability.getGoldenSignals(),
           observability.getComponentHealth(),
           observability.getAlerts(),
+          observability.getTargets(),
+          observability.getProbes(),
         ]);
         sendJson(res, 200, {
           signals,
           components,
           alertsCount: alertsData.alerts.length,
+          targets: targetsData.targets,
+          probes: probesData.probes,
           tokenStatus: tokenGuard.getStatus(),
           grafanaEmbedUrl: config.grafanaEmbedUrl,
         });
+        return;
+      }
+
+      if (pathname === '/api/monitoring/targets' && method === 'GET') {
+        if (!requirePerm(res, currentUser, 'read')) return;
+        sendJson(res, 200, await observability.getTargets());
+        return;
+      }
+
+      if (pathname === '/api/monitoring/probes' && method === 'GET') {
+        if (!requirePerm(res, currentUser, 'read')) return;
+        sendJson(res, 200, await observability.getProbes());
+        return;
+      }
+
+      if (pathname === '/api/monitoring/silences' && method === 'GET') {
+        if (!requirePerm(res, currentUser, 'read')) return;
+        sendJson(res, 200, await observability.getSilences());
+        return;
+      }
+
+      if (pathname === '/api/monitoring/silences' && method === 'POST') {
+        if (!requirePerm(res, currentUser, 'ops:dryrun')) return;
+        const body = await readJsonBody(req);
+        const created = await observability.createSilence({
+          alertname: body.alertname,
+          hours: body.hours,
+          comment: body.comment,
+          createdBy: currentUser.username,
+        });
+        repo.addAuditLog({ actor: currentUser.username, role: currentUser.role, action: 'alert.silence.create', target: String(body.alertname || ''), status: 'ok' });
+        sendJson(res, 201, { silence: created });
+        return;
+      }
+
+      const silenceDelMatch = pathname.match(/^\/api\/monitoring\/silences\/([^/]+)$/);
+      if (silenceDelMatch && method === 'DELETE') {
+        if (!requirePerm(res, currentUser, 'ops:dryrun')) return;
+        await observability.deleteSilence(silenceDelMatch[1]);
+        repo.addAuditLog({ actor: currentUser.username, role: currentUser.role, action: 'alert.silence.delete', target: silenceDelMatch[1], status: 'ok' });
+        sendJson(res, 200, { ok: true });
         return;
       }
 
@@ -274,6 +362,14 @@ export function createApp(overrides = {}) {
           title: String(body.title || '新排查会话').slice(0, 60),
         });
         sendJson(res, 201, { session });
+        return;
+      }
+
+      const sessDelMatch = pathname.match(/^\/api\/ai\/sessions\/([^/]+)$/);
+      if (sessDelMatch && method === 'DELETE') {
+        if (!requirePerm(res, currentUser, 'ai:chat')) return;
+        repo.deleteAiSession(sessDelMatch[1], currentUser.userId);
+        sendJson(res, 200, { ok: true });
         return;
       }
 

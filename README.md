@@ -18,6 +18,7 @@ AURA_INIT_ADMIN_PASSWORD='YourStrongPassword!' npm start
 
 ## 文档索引
 
+- [更新日志（Changelog）](CHANGELOG.md)
 - [系统架构与演进说明](docs/architecture.md)
 - [Docker Compose 部署手册](docs/deployment.md)
 - [日常运维、安全与故障排查](docs/operations.md)

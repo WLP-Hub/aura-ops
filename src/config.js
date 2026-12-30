@@ -14,6 +14,7 @@ export function loadConfig(env = process.env) {
     lokiUrl: (env.LOKI_URL || 'http://127.0.0.1:3100').replace(/\/+$/, ''),
     alertmanagerUrl: (env.ALERTMANAGER_URL || 'http://127.0.0.1:9093').replace(/\/+$/, ''),
     grafanaEmbedUrl: (env.GRAFANA_EMBED_URL || '/grafana').replace(/\/+$/, ''),
+    grafanaUpstreamUrl: (env.GRAFANA_UPSTREAM_URL || 'http://grafana:3000').replace(/\/+$/, ''),
     llmBaseUrl: (env.LLM_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, ''),
     llmApiKey: env.LLM_API_KEY || '',
     llmModel: env.LLM_MODEL || 'gpt-4o-mini',

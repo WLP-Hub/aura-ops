@@ -190,6 +190,10 @@ export class SqliteRepository extends BaseRepository {
     ).all(userId);
   }
 
+  deleteAiSession(id, userId) {
+    this.db.prepare('DELETE FROM ai_sessions WHERE id = ? AND user_id = ?').run(id, userId);
+  }
+
   createAiSession({ id = crypto.randomUUID(), userId, title }) {
     const now = new Date().toISOString();
     this.db.prepare(

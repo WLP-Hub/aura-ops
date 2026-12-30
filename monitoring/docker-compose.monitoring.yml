@@ -1,7 +1,7 @@
 services:
   prometheus:
-    image: prom/prometheus:latest
-    container_name: aura-prometheus
+    image: prom/prometheus:v2.55.1
+    container_name: auraops-prometheus
     restart: unless-stopped
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
@@ -17,7 +17,7 @@ services:
 
   alertmanager:
     image: prom/alertmanager:latest
-    container_name: aura-alertmanager
+    container_name: auraops-alertmanager
     restart: unless-stopped
     ports:
       - "9093:9093"
@@ -28,7 +28,7 @@ services:
 
   blackbox_exporter:
     image: prom/blackbox-exporter:latest
-    container_name: aura-blackbox
+    container_name: auraops-blackbox
     restart: unless-stopped
     ports:
       - "9115:9115"
@@ -38,8 +38,8 @@ services:
       - aura-net
 
   node_exporter:
-    image: prom/node-exporter:latest
-    container_name: aura-node-exporter
+    image: prom/node-exporter:v1.8.2
+    container_name: auraops-node-exporter
     restart: unless-stopped
     pid: host
     ports:
@@ -57,7 +57,7 @@ services:
 
   loki:
     image: grafana/loki:latest
-    container_name: aura-loki
+    container_name: auraops-loki
     restart: unless-stopped
     ports:
       - "3100:3100"
@@ -69,7 +69,7 @@ services:
 
   alloy:
     image: grafana/alloy:latest
-    container_name: aura-alloy
+    container_name: auraops-alloy
     restart: unless-stopped
     volumes:
       - ./alloy-config.alloy:/etc/alloy/config.alloy:ro
@@ -79,8 +79,8 @@ services:
       - aura-net
 
   grafana:
-    image: grafana/grafana:latest
-    container_name: aura-grafana
+    image: grafana/grafana:11.3.0
+    container_name: auraops-grafana
     restart: unless-stopped
     ports:
       - "3000:3000"
