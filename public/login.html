@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>登录 — 光环智维 AuraOps</title>
+  <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <div class="login-shell">
+    <div class="login-card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+        <img src="/brand/auraops-logo-mark.svg" alt="AuraOps" width="42" height="42" />
+        <div>
+          <div style="font-size:18px;font-weight:700;">光环智维 AuraOps</div>
+          <div class="card-meta">企业级轻量 AI 运维平台</div>
+        </div>
+      </div>
+
+      <form id="loginForm" style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <label class="card-meta" style="display:block;margin-bottom:4px;">用户名</label>
+          <input class="input" id="username" style="width:100%;" autocomplete="username" required />
+        </div>
+        <div>
+          <label class="card-meta" style="display:block;margin-bottom:4px;">密码</label>
+          <input class="input" id="password" type="password" style="width:100%;" autocomplete="current-password" required />
+        </div>
+        <div id="errBox" class="card-meta" style="color:var(--status-err);min-height:18px;"></div>
+        <button class="btn btn-primary" type="submit" style="width:100%;padding:10px;">登录控制台</button>
+      </form>
+
+      <div style="margin-top:22px;padding-top:16px;border-top:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;">
+        <img id="parentLogo" src="/brand/logo-lockup-dark.svg" alt="AURA NODE" height="20" />
+        <button class="btn btn-sm" id="themeToggle" type="button">☀ 浅色</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const themeBtn = document.getElementById('themeToggle');
+    const logo = document.getElementById('parentLogo');
+    themeBtn.onclick = () => {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      logo.src = next === 'dark' ? '/brand/logo-lockup-dark.svg' : '/brand/logo-lockup-light.svg';
+      themeBtn.textContent = next === 'dark' ? '☀ 浅色' : '☾ 深色';
+    };
+
+    document.getElementById('loginForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('errBox');
+      errBox.textContent = '';
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('username').value.trim(),
+            password: document.getElementById('password').value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || '登录失败');
+        location.href = '/';
+      } catch (err) {
+        errBox.textContent = err.message;
+      }
+    };
+  </script>
+</body>
+</html>

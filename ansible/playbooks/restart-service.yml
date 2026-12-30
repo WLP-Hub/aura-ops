@@ -1,0 +1,11 @@
+---
+- name: AuraOps 平滑重启指定服务（建议先 --check 干跑）
+  hosts: all
+  become: true
+  vars:
+    target_service: nginx
+  tasks:
+    - name: 重启 systemd 服务
+      ansible.builtin.systemd:
+        name: "{{ target_service }}"
+        state: restarted

@@ -1,0 +1,18 @@
+groups:
+  - name: auraops-basic
+    rules:
+      - alert: InstanceDown
+        expr: up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "节点或服务不可达 ({{ $labels.instance }})"
+
+      - alert: SslCertExpiringSoon
+        expr: (probe_ssl_earliest_cert_expiry - time()) / 86400 < 14
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "SSL 证书将在 14 天内到期 ({{ $labels.instance }})"

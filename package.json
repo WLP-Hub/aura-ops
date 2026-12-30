@@ -1,0 +1,16 @@
+{
+  "name": "aura-ops",
+  "version": "1.0.0",
+  "description": "光环智维 AuraOps — 企业级轻量 AI 运维平台（AURA NODE 旗下）",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node --no-warnings src/index.js",
+    "dev": "node --no-warnings --watch src/index.js",
+    "check": "node --check src/index.js && node --check src/server.js && node --check src/config.js && node --check src/security.js && node --check src/db/repository.js && node --check src/db/sqlite-repository.js && node --check src/ai/offline-engine.js && node --check src/ai/prompt-optimizer.js && node --check src/ai/token-guard.js && node --check src/ai/brain.js && node --check src/integrations/observability.js && node --check src/integrations/ansible-runner.js && node --check public/js/markdown.js && node --check public/js/app.js",
+    "test": "node --no-warnings --test tests/smoke.test.js"
+  },
+  "license": "MIT"
+}

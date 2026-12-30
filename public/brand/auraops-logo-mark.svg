@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <linearGradient id="ao-shield-stroke" x1="16" y1="12" x2="84" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#816CF8" />
+      <stop offset="38%" stop-color="#7680F9" />
+      <stop offset="72%" stop-color="#48B5F9" />
+      <stop offset="100%" stop-color="#10D6F2" />
+    </linearGradient>
+    <linearGradient id="ao-shield-fill" x1="20" y1="10" x2="80" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#816CF8" stop-opacity="0.16" />
+      <stop offset="55%" stop-color="#48B5F9" stop-opacity="0.10" />
+      <stop offset="100%" stop-color="#10D6F2" stop-opacity="0.18" />
+    </linearGradient>
+    <linearGradient id="ao-pulse" x1="22" y1="52" x2="78" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#816CF8" />
+      <stop offset="48%" stop-color="#48B5F9" />
+      <stop offset="100%" stop-color="#10D6F2" />
+    </linearGradient>
+    <radialGradient id="ao-core-glow" cx="50" cy="50" r="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10D6F2" stop-opacity="0.34" />
+      <stop offset="65%" stop-color="#48B5F9" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#10D6F2" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <!-- 外层极光盾牌底座 -->
+  <circle cx="50" cy="50" r="30" fill="url(#ao-core-glow)" />
+  <path
+    d="M50 9 L82 22 C83.8 22.7 85 24.5 85 26.5 V49.5 C85 69.8 70.6 83.8 52.3 90.2 C50.8 90.7 49.2 90.7 47.7 90.2 C29.4 83.8 15 69.8 15 49.5 V26.5 C15 24.5 16.2 22.7 18 22 L50 9 Z"
+    fill="url(#ao-shield-fill)"
+    stroke="url(#ao-shield-stroke)"
+    stroke-width="6.5"
+    stroke-linejoin="round"
+  />
+  <!-- 内层细线几何折射框 -->
+  <path
+    d="M50 18 L75 28 V49 C75 64.5 64.2 75.7 50 81.2 C35.8 75.7 25 64.5 25 49 V28 L50 18 Z"
+    stroke="url(#ao-shield-stroke)"
+    stroke-width="1.6"
+    stroke-dasharray="4 4"
+    opacity="0.48"
+  />
+  <!-- 脉冲折线（可观测性信号） -->
+  <path
+    d="M23 53 H34 L41 36 L50 67 L58 44 L64 53 H77"
+    stroke="url(#ao-pulse)"
+    stroke-width="5.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- 顶部与侧翼拓扑节点（母品牌环形节点基因延续） -->
+  <circle cx="50" cy="24" r="3.6" fill="#816CF8" />
+  <circle cx="24" cy="53" r="3.6" fill="#7680F9" />
+  <circle cx="76" cy="53" r="4.2" fill="#10D6F2" />
+</svg>

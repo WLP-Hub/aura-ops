@@ -1,0 +1,106 @@
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: aura-prometheus
+    restart: unless-stopped
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=15d"
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
+      - prom_data:/prometheus
+    networks:
+      - aura-net
+
+  alertmanager:
+    image: prom/alertmanager:latest
+    container_name: aura-alertmanager
+    restart: unless-stopped
+    ports:
+      - "9093:9093"
+    volumes:
+      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    networks:
+      - aura-net
+
+  blackbox_exporter:
+    image: prom/blackbox-exporter:latest
+    container_name: aura-blackbox
+    restart: unless-stopped
+    ports:
+      - "9115:9115"
+    volumes:
+      - ./blackbox.yml:/etc/blackbox_exporter/config.yml:ro
+    networks:
+      - aura-net
+
+  node_exporter:
+    image: prom/node-exporter:latest
+    container_name: aura-node-exporter
+    restart: unless-stopped
+    pid: host
+    ports:
+      - "9100:9100"
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - "--path.procfs=/host/proc"
+      - "--path.sysfs=/host/sys"
+      - "--path.rootfs=/rootfs"
+    networks:
+      - aura-net
+
+  loki:
+    image: grafana/loki:latest
+    container_name: aura-loki
+    restart: unless-stopped
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./loki-config.yml:/etc/loki/local-config.yaml:ro
+      - loki_data:/loki
+    networks:
+      - aura-net
+
+  alloy:
+    image: grafana/alloy:latest
+    container_name: aura-alloy
+    restart: unless-stopped
+    volumes:
+      - ./alloy-config.alloy:/etc/alloy/config.alloy:ro
+      - /var/log:/var/log:ro
+    command: ["run", "/etc/alloy/config.alloy"]
+    networks:
+      - aura-net
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: aura-grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ALLOW_EMBEDDING=true
+      - GF_AUTH_ANONYMOUS_ENABLED=false
+      - GF_SERVER_ROOT_URL=%(protocol)s://%(domain)s/grafana/
+      - GF_SERVER_SERVE_FROM_SUB_PATH=true
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    networks:
+      - aura-net
+
+volumes:
+  prom_data:
+  loki_data:
+  grafana_data:
+
+networks:
+  aura-net:
+    name: aura-net
+    external: true
